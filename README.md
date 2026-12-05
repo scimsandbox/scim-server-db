@@ -51,7 +51,7 @@ Add new migrations under `sql/` using Flyway versioned filenames such as `V2__ad
 
 When you build or run the bundle, supply the Flyway connection settings at runtime with `FLYWAY_URL`, `FLYWAY_USER`, and `FLYWAY_PASSWORD`.
 
-The runtime image is built on a minimal hardened JRE with no shell, package manager, `/flyway` symlink, `/flyway/conf`, or `flyway` wrapper script (configuration is passed via `FLYWAY_*` environment variables). To invoke non-`migrate` Flyway commands such as `info`, `repair`, or `baseline`, override the entrypoint to `java`:
+The runtime image is built on a minimal hardened JRE with no shell, package manager, `/flyway` symlink, `/flyway/conf`, or `flyway` wrapper script (configuration is passed via `FLYWAY_*` environment variables). To invoke non-`migrate` Flyway commands such as `info`, `repair`, or `baseline`, override the entrypoint to `java` (overriding the entrypoint discards the baked-in `-locations` and `-connectRetries` flags, so pass `FLYWAY_LOCATIONS` and `FLYWAY_CONNECT_RETRIES` explicitly):
 
 ```bash
 docker run --rm --entrypoint java \

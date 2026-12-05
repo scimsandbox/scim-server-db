@@ -70,6 +70,20 @@ jobs:
             -e FLYWAY_PASSWORD=scim_password \
             scim-server-db:ci
 
+      - name: Smoke-test documented --entrypoint java Flyway info command
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run --rm --network host --entrypoint java \
+            -e FLYWAY_URL=jdbc:postgresql://localhost:5432/scim_db \
+            -e FLYWAY_USER=scim_user \
+            -e FLYWAY_PASSWORD=scim_password \
+            -e FLYWAY_LOCATIONS=filesystem:/usr/share/flyway/sql \
+            -e FLYWAY_CONNECT_RETRIES=5 \
+            scim-server-db:ci \
+            -cp '/usr/share/flyway/lib/flyway/*:/usr/share/flyway/lib/*' \
+            org.flywaydb.commandline.Main info
+
       - name: Run schema and constraint verification tests
         shell: bash
         run: |
