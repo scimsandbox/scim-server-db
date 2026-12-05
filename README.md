@@ -51,6 +51,18 @@ Add new migrations under `sql/` using Flyway versioned filenames such as `V2__ad
 
 When you build or run the bundle, supply the Flyway connection settings at runtime with `FLYWAY_URL`, `FLYWAY_USER`, and `FLYWAY_PASSWORD`.
 
+The runtime image is built on a minimal hardened JRE with no shell, package manager, `/flyway` symlink, `/flyway/conf`, or `flyway` wrapper script (configuration is passed via `FLYWAY_*` environment variables). To invoke non-`migrate` Flyway commands such as `info`, `repair`, or `baseline`, override the entrypoint to `java`:
+
+```bash
+docker run --rm --entrypoint java \
+  -e FLYWAY_URL=... -e FLYWAY_USER=... -e FLYWAY_PASSWORD=... \
+  -e FLYWAY_LOCATIONS=filesystem:/usr/share/flyway/sql \
+  -e FLYWAY_CONNECT_RETRIES=5 \
+  edipal/scim-server-db:latest \
+  -cp '/usr/share/flyway/lib/flyway/*:/usr/share/flyway/lib/*' \
+  org.flywaydb.commandline.Main info
+```
+
 ## Versioning
 
 The release version is stored in [`VERSION`](./VERSION). The GitHub release workflow bumps that file with a patch, minor, or major increment, then tags and publishes the resulting commit. Publishing that GitHub release triggers the Docker publish workflow, which builds and pushes `edipal/scim-server-db`.
