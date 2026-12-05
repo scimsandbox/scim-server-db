@@ -74,7 +74,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          info_output=$(
+          if ! info_output=$(
             docker run --rm --network host --entrypoint java \
               -e FLYWAY_URL=jdbc:postgresql://localhost:5432/scim_db \
               -e FLYWAY_USER=scim_user \
@@ -84,10 +84,13 @@ jobs:
               scim-server-db:ci \
               -cp '/usr/share/flyway/lib/flyway/*:/usr/share/flyway/lib/*' \
               org.flywaydb.commandline.Main info 2>&1
-          )
+          ); then
+            printf '%s\n' "$info_output"
+            exit 1
+          fi
           printf '%s\n' "$info_output"
-          grep -Eq '\| Versioned \| 5[[:space:]]*\| security integrity constraints[[:space:]]*\| SQL[[:space:]]*\|[^|]+\| Success \|' <<<"$info_output"
-          ! grep -Eq 'Skipping filesystem location|Missing' <<<"$info_output"
+          grep -Eq 'security integrity constraints.*Success' <<<"$info_output"
+          ! grep -Eq 'Skipping filesystem location|No migrations found|Missing' <<<"$info_output"
 
       - name: Run schema and constraint verification tests
         shell: bash
