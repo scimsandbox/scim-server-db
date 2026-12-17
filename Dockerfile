@@ -10,7 +10,7 @@ RUN rm -f /usr/share/flyway/lib/mssql-jdbc-*.jar \
 # Run Flyway directly on a minimal hardened JRE image (no shell, no OpenSSL, no package manager).
 # COPY --from creates the destination directory root-owned 0755; copied nested
 # directories stay 0555 and SQL files stay 0444 (none writable by UID 65532).
-FROM dhi.io/eclipse-temurin:21-alpine3.23@sha256:d05ff44dc9f118eaa6e69e3240a47d902d57a5960b91a7bc81be892e012067e7
+FROM dhi.io/eclipse-temurin:27-alpine3.23@sha256:8c814b88f615a3a7e1400029a4cbc4caba03d912ff47aa000e48ccc9c247a223
 
 COPY --from=flyway --chown=0:0 /usr/share/flyway/lib/ /usr/share/flyway/lib/
 COPY --from=flyway --chown=0:0 /usr/share/flyway/sql/ /usr/share/flyway/sql/
